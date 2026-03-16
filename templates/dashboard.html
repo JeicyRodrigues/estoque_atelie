@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard - Ateliê Estoque{% endblock %}
+{% block titulo_pagina %}Dashboard{% endblock %}
+
+{% block conteudo %}
+
+<!-- Cards de resumo -->
+<div class="cards-grid">
+
+    <div class="card">
+        <div class="card-icone rosa">📦</div>
+        <div class="card-info">
+            <p>Total de Materiais</p>
+            <h2>{{ total_materiais }}</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-icone vermelho">⚠️</div>
+        <div class="card-info">
+            <p>Estoque Baixo</p>
+            <h2>{{ estoque_baixo }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- Aviso se houver itens com estoque abaixo do mínimo -->
+{% if estoque_baixo > 0 %}
+    <div class="aviso-estoque">
+        ⚠️ <strong>Atenção:</strong> {{ estoque_baixo }} material(is) com quantidade abaixo do mínimo.
+        <a href="{{ url_for('estoque') }}">Ver estoque →</a>
+    </div>
+{% endif %}
+
+<!-- Tabela de últimas movimentações -->
+<div class="tabela-container">
+    <h2>📋 Últimas Movimentações</h2>
+
+    {% if ultimas_movimentacoes %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mov in ultimas_movimentacoes %}
+                <tr>
+                    <td>{{ mov.nome }}</td>
+                    <td>
+                        <span class="badge badge-{{ mov.tipo_movimentacao }}">
+                            {{ 'Entrada' if mov.tipo_movimentacao == 'entrada' else 'Saída' }}
+                        </span>
+                    </td>
+                    <td>{{ mov.quantidade }}</td>
+                    <td>{{ mov.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="padding: 20px; color: #888; text-align: center;">
+            Nenhuma movimentação registrada ainda.
+        </p>
+    {% endif %}
+</div>
+
+{% endblock %}

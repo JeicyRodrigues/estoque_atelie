@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+    BASE.HTML - Template base com o layout principal (sidebar + conteúdo)
+    Todos os outros templates estendem este arquivo usando Jinja2.
+-->
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Ateliê Estoque{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- ===== MENU LATERAL ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">🧵</div>
+            <h2>Ateliê Estoque</h2>
+            <p>Controle de materiais</p>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}ativo{% endif %}">
+                <span class="icone">🏠</span>
+                <span class="texto">Dashboard</span>
+            </a>
+            <a href="{{ url_for('cadastrar_material') }}" class="{% if request.endpoint == 'cadastrar_material' %}ativo{% endif %}">
+                <span class="icone">➕</span>
+                <span class="texto">Cadastrar Material</span>
+            </a>
+            <a href="{{ url_for('estoque') }}" class="{% if request.endpoint == 'estoque' %}ativo{% endif %}">
+                <span class="icone">📦</span>
+                <span class="texto">Ver Estoque</span>
+            </a>
+            <a href="{{ url_for('movimentacao') }}" class="{% if request.endpoint == 'movimentacao' %}ativo{% endif %}">
+                <span class="icone">🔄</span>
+                <span class="texto">Movimentação</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Logado como <strong>{{ session['usuario'] }}</strong><br>
+            <a href="{{ url_for('logout') }}">🚪 Sair</a>
+        </div>
+    </aside>
+
+    <!-- ===== ÁREA DE CONTEÚDO ===== -->
+    <div class="conteudo">
+
+        <!-- Barra do topo -->
+        <div class="topo">
+            <h1>{% block titulo_pagina %}{% endblock %}</h1>
+            <span class="usuario-info">👤 {{ session['usuario'] }}</span>
+        </div>
+
+        <!-- Conteúdo da página -->
+        <div class="pagina">
+
+            <!-- Exibe mensagens flash (sucesso ou erro) -->
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="alerta alerta-{{ 'sucesso' if categoria == 'sucesso' else 'erro' }}">
+                            {{ mensagem }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block conteudo %}{% endblock %}
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

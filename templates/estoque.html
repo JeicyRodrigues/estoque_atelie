@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block titulo %}Estoque - Ateliê Estoque{% endblock %}
+{% block titulo_pagina %}Estoque de Materiais{% endblock %}
+
+{% block conteudo %}
+
+<!-- Cabeçalho com botão de ação -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <p style="color:#888; font-size:0.9rem;">
+        Total: <strong>{{ materiais|length }}</strong> material(is) cadastrado(s).
+    </p>
+    <a href="{{ url_for('cadastrar_material') }}" class="btn btn-primario" style="width:auto;">
+        ➕ Novo Material
+    </a>
+</div>
+
+<!-- Tabela de materiais -->
+<div class="tabela-container">
+    <h2>📦 Lista de Materiais</h2>
+
+    {% if materiais %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Quantidade Atual</th>
+                    <th>Quantidade Mínima</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materiais %}
+                    <!--
+                        Se a quantidade for menor que a mínima,
+                        aplicamos a classe 'estoque-baixo' que deixa a linha vermelha.
+                    -->
+                    <tr class="{{ 'estoque-baixo' if material.quantidade < material.quantidade_minima else '' }}">
+                        <td>{{ material.id }}</td>
+                        <td><strong>{{ material.nome }}</strong></td>
+                        <td>{{ material.tipo }}</td>
+                        <td>{{ material.quantidade }}</td>
+                        <td>{{ material.quantidade_minima }}</td>
+                        <td>
+                            {% if material.quantidade < material.quantidade_minima %}
+                                <span class="badge" style="background:#fdecea; color:#c0392b;">
+                                    ⚠️ Estoque baixo
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background:#e6f5ee; color:#3a9a6e;">
+                                    ✅ OK
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="padding: 24px; text-align:center; color:#888;">
+            Nenhum material cadastrado ainda.
+            <a href="{{ url_for('cadastrar_material') }}">Cadastrar agora →</a>
+        </p>
+    {% endif %}
+
+</div>
+
+{% endblock %}
